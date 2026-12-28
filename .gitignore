@@ -1,0 +1,12 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.DS_Store
+*.log
+
+# Real bank data never belongs in this public repository.
+private/
+expenses-backup-*
+*.[cC][sS][vV]
+!tests/fixtures/*.csv

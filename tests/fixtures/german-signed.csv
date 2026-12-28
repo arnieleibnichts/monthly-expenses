@@ -1,0 +1,11 @@
+Buchungstag;Wertstellung;Umsatzart;Buchungstext;Betrag;Währung;IBAN Kontoinhaber;Kategorie;Sender;Empfänger;Verwendungszweck
+31.03.2026;31.03.2026;Zinsen/Entgelte;Kontoführung Konto 532013000 EUR BLZ 370 400 44 vom 01.03.2026 bis 31.03.2026;-4,5;EUR;DE89370400440532013000;Banken & Kredite;;Kontoführung;
+27.03.2026;27.03.2026;Lastschrift;REWE Beispiel/Musterweg 1/Koeln 2026-03-25T18:01:02 KFN 3  VJ 2801 Kartenzahlung;-23,4;EUR;DE89370400440532013000;Lebenshaltung;;REWE Beispiel Musterweg 1 Koeln DE;
+27.03.2026;27.03.2026;Lastschrift;REWE Beispiel/Musterweg 1/Koeln 2026-03-25T18:01:02 KFN 3  VJ 2801 Kartenzahlung;-23,4;EUR;DE89370400440532013000;Lebenshaltung;;REWE Beispiel Musterweg 1 Koeln DE;
+24.03.2026;24.03.2026;Lastschrift;Vodafone GmbH Kundenkonto 0099887766 RG 11223344556677/12.03.2026 End-to-End-Ref.: Beleg 998877665544 Mandatsref: XX00011122233344455 Gläubiger-ID: DE98ZZZ09999999999 SEPA-BASISLASTSCHRIFT wiederholend;-39,99;EUR;DE89370400440532013000;Wohnen;;Vodafone GmbH;Kundenkonto 0099887766 RG 11223344556677/12.03.2026
+20.03.2026;20.03.2026;Überweisung;Erika Mustermann DE75512108001245126199 Danke fuer den Einkauf Kundenreferenz: 12ab34cd56ef;-60;EUR;DE89370400440532013000;Sonstige Ausgaben;;Erika Mustermann;Danke fuer den Einkauf
+18.03.2026;18.03.2026;Zinsen/Entgelte;Hinweis zu Ihrem Kontoauszug;0;EUR;DE89370400440532013000;Banken & Kredite;Hinweis;;
+16.03.2026;16.03.2026;Überweisung;eBay S.a.r.l. P.1234567890 End-to-End-Ref.: ABC123DEF456;150,25;EUR;DE89370400440532013000;Einnahmen;eBay S.a.r.l.;;P.1234567890
+13.03.2026;13.03.2026;Lastschrift;Allianz Versicherungs-AG Vertrag AS-1112223334 Hausrat 01.03.26 - 31.03.26 Mandatsref: SA00X000000012345678 Gläubiger-ID: DE98ZZZ09999999999;-1.021,07;EUR;DE89370400440532013000;Versicherungen;;Allianz Versicherungs-AG;Vertrag AS-1112223334 Hausrat
+09.03.2026;09.03.2026;Lastschrift;Musterbank AG Karte Nr. 411111xxxxxx1111 Abrechnung vom 05.03.2026 Card-ID: 5500001112223334;-210,3;EUR;DE89370400440532013000;Banken & Kredite;;Musterbank AG;Karte Nr. 411111xxxxxx1111 Abrechnung vom 05.03.2026
+03.03.2026;03.03.2026;Lastschrift;Baeckerei Beispiel/Musterplatz 2/Koeln 2026-02-28T08:15:00 KFN 3  VJ 2801 Kartenzahlung;-6,8;EUR;DE89370400440532013000;Lebenshaltung;;Baeckerei Beispiel Musterplatz 2 Koeln DE;

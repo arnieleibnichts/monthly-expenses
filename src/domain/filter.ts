@@ -12,9 +12,11 @@ export type Filters = {
   figure: '' | 'out' | 'in' | 'nocard'
   merchant: string
   spread: boolean
+  /** Fingerprint of a savings suggestion, set by links from the Savings screen. */
+  suggestion: string
 }
 
-export const NO_FILTERS: Filters = { q: '', month: '', category: '', figure: '', merchant: '', spread: false }
+export const NO_FILTERS: Filters = { q: '', month: '', category: '', figure: '', merchant: '', spread: false, suggestion: '' }
 
 export function readFilters(params: URLSearchParams): Filters {
   const figure = params.get('figure')
@@ -25,6 +27,7 @@ export function readFilters(params: URLSearchParams): Filters {
     figure: figure === 'out' || figure === 'in' || figure === 'nocard' ? figure : '',
     merchant: params.get('merchant') ?? '',
     spread: params.get('spread') === '1',
+    suggestion: params.get('suggestion') ?? '',
   }
 }
 
@@ -52,11 +55,16 @@ export const needsCategory = (t: Transaction) => !t.categoryId && !t.splits?.len
 
 export function filterTransactions(
   data: MonthData, filters: Filters, resolve: (id: string) => string = (id) => id,
+  /** The transactions of the suggestion in the filters. */
+  suggested: string[] = [],
 ): Filtered {
   let list = data.transactions
   let figureCents: number | null = null
   const wanted = filters.category ? new Set(filters.category.split(',')) : null
-  if (filters.figure && filters.month) {
+  if (filters.suggestion) {
+    const ids = new Set(suggested)
+    list = list.filter((t) => ids.has(t.id))
+  } else if (filters.figure && filters.month) {
     const result = monthCalculator(data, filters.spread)(filters.month)
     const figures = wanted
       ? result.categories.filter((c) => wanted.has(c.key))

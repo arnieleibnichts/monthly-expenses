@@ -1,6 +1,7 @@
 import { Component, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { db } from './data/db'
 import { needsCategory } from './domain/filter'
+import { deleteEverything } from './pwa/files'
 import { ensureStorageCheck } from './pwa/storage'
 import { applyUpdate, startUpdates, type UpdateState } from './pwa/update'
 import { DataContext, useAppData } from './ui/data'
@@ -19,13 +20,18 @@ const TABS: { screen: IconName; label: string }[] = [
   { screen: 'savings', label: 'Savings' },
 ]
 
-type DbProblem = 'outdated' | 'blocked' | 'failed'
+type DbProblem = 'outdated' | 'blocked' | 'failed' | 'deleting' | 'deleted' | 'notDeleted'
 
 const PROBLEMS: Record<DbProblem, string> = {
   outdated: 'A newer version of this app is open in another tab. Reload this tab to go on.',
   blocked: 'An older version of this app is open in another tab. Close it, then reload this one.',
+  deleting: 'This takes a moment.',
+  notDeleted: 'Not everything could be deleted. Close other tabs with this app, reload this one and try again.',
+  deleted: 'All data and stored files of this app were removed from this device. Backup files you saved elsewhere remain.',
   failed: 'The browser did not let the app open its storage. Private windows often block it. Try a normal window.',
 }
+
+const TITLES: Partial<Record<DbProblem, string>> = { deleting: 'Deleting everything…', deleted: 'Everything was deleted' }
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   override state = { failed: false }
@@ -58,9 +64,10 @@ export function App() {
 
   useEffect(() => {
     void startUpdates(setUpdate).catch(() => undefined)
-    const outdated = () => {
+    const outdated = (event: IDBVersionChangeEvent) => {
       db.close()
-      setProblem('outdated')
+      // Without a new version, another tab is deleting the database.
+      setProblem(event.newVersion === null ? 'deleted' : 'outdated')
     }
     const blocked = () => setProblem('blocked')
     db.on('versionchange', outdated)
@@ -78,7 +85,16 @@ export function App() {
     return () => clearTimeout(timer)
   }, [message])
 
-  const context = useMemo(() => (data ? { ...data, announce: setMessage, setSaving } : null), [data])
+  const deleteAll = useCallback(async () => {
+    setProblem('deleting')
+    try {
+      await deleteEverything(db)
+      setProblem('deleted')
+    } catch {
+      setProblem('notDeleted')
+    }
+  }, [])
+  const context = useMemo(() => (data ? { ...data, announce: setMessage, setSaving, deleteAll } : null), [data, deleteAll])
   const open = useMemo(() => data?.transactions.filter(needsCategory).length ?? 0, [data])
   const known = [...TABS.map((t) => t.screen as string), 'settings'].includes(route.screen)
   const screen = known ? route.screen : ''
@@ -122,9 +138,9 @@ export function App() {
         )}
         {problem ? (
           <div className="card" role="alert">
-            <h1>The app cannot go on in this tab</h1>
+            <h1>{TITLES[problem] ?? 'The app cannot go on in this tab'}</h1>
             <p>{PROBLEMS[problem]}</p>
-            <button type="button" className="primary" onClick={() => location.reload()}>Reload</button>
+            <button type="button" className="primary" disabled={problem === 'deleting'} onClick={() => location.reload()}>{problem === 'deleted' ? 'Start again' : 'Reload'}</button>
           </div>
         ) : context ? (
           <DataContext.Provider value={context}>

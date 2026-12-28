@@ -5,6 +5,7 @@ import { dayAndMonth, fullDate, monthName, monthOf } from '../domain/dates'
 import type { Import } from '../domain/types'
 import { isInstalled, isIos } from '../pwa/device'
 import { requestPersistence } from '../pwa/storage'
+import { BackupButton, PRIVATE_NOTE } from './BackupCard'
 import { useData } from './data'
 import { ImportReview } from './ImportReview'
 import { Header, Modal, plural } from './parts'
@@ -18,7 +19,7 @@ type Step =
   | { name: 'done'; record: Import; open: number }
 
 export function ImportScreen() {
-  const { imports, accounts, transactions, announce } = useData()
+  const { imports, accounts, transactions, backupDue, announce } = useData()
   const [step, setStep] = useState<Step>({ name: 'start' })
   const [dragging, setDragging] = useState(false)
   const [undoing, setUndoing] = useState<Import>()
@@ -81,12 +82,20 @@ export function ImportScreen() {
               {step.open > 0 && <a className="button primary" href="#/transactions">Choose categories for {step.open}</a>}
               <a className={step.open > 0 ? 'button' : 'button primary'} href={`#/month/${monthOf(step.record.coversTo)}`}>See {monthName(step.record.coversTo)}</a>
             </div>
-            <p className="muted small">Your transactions are stored in this browser only. Backup files are not available yet, so keep the CSV file from your bank.</p>
+          </div>
+          <div className="card">
+            <h2>{backupDue ? 'Save a backup now' : 'Backup saved'}</h2>
+            <p className="muted">Your transactions are stored in this browser only, and clearing its data erases them. {PRIVATE_NOTE}</p>
+            {backupDue && <BackupButton />}
           </div>
         </>
       ) : (
         <>
           <Header title="Import">Add a CSV file with transactions from your bank.</Header>
+          {backupDue && (
+            <div className="notice"><span><strong>Your latest import is not in a backup.</strong> The file is not encrypted, so keep it in a private place.</span>
+              <BackupButton /></div>
+          )}
           {imports.length === 0 && isIos() && !isInstalled() && (
             <div className="notice"><span><strong>Add this app to your Home Screen first.</strong> Tap Share, then “Add to Home Screen”,
               and open it from there. Safari can delete the data of a website you have not used for a week.</span></div>
@@ -101,6 +110,7 @@ export function ImportScreen() {
               {step.name === 'reading' ? 'Reading…' : 'Choose a CSV file'}
             </button>
             {step.name === 'start' && step.error && <p className="error" role="alert">{step.error}</p>}
+            {imports.length === 0 && <p className="small"><a href="#/settings">Restore a backup</a> to bring your data from another device.</p>}
           </div>
         </>
       )}

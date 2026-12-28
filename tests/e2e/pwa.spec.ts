@@ -4,7 +4,7 @@ import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { extname, join } from 'node:path'
-import { importFile } from './helpers'
+import { importFile, total } from './helpers'
 
 const base = process.env.BASE_PATH ?? ''
 
@@ -27,7 +27,7 @@ test('refuses to run inside a frame', async ({ page, baseURL }) => {
 })
 
 test('opens, imports and calculates with the network off', async ({ page, context, browserName }) => {
-  test.skip(browserName === 'webkit', 'Playwright cannot start a page from a service worker offline in WebKit.')
+  test.skip(browserName !== 'chromium', 'Playwright cannot start a page from a service worker offline outside Chromium.')
   await page.goto('./')
   await page.evaluate(async () => { await navigator.serviceWorker.ready })
   await context.setOffline(true)
@@ -36,10 +36,17 @@ test('opens, imports and calculates with the network off', async ({ page, contex
   await importFile(page, 'german-signed.csv')
   await page.goto('./#/month/2026-03')
   await expect(page.locator('.figure.main strong')).toHaveText('€1,389.46')
+  await page.goto('./#/settings')
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Save a backup' }).click()
+  const file = await (await download).path()
+  await page.getByLabel('Backup file').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: readFileSync(file) })
+  await page.getByRole('button', { name: 'Replace my data' }).click()
+  await expect(page.getByText('9 transactions restored.')).toBeVisible()
 })
 
 test('an update waits for the button and keeps the data', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'Playwright WebKit does not report waiting service workers reliably.')
+  test.skip(browserName !== 'chromium', 'Playwright reports waiting service workers reliably only in Chromium.')
   // A server of its own, so that the app can be changed while it is open.
   const folder = mkdtempSync(join(tmpdir(), 'app-'))
   cpSync('dist', folder, { recursive: true })
@@ -56,6 +63,16 @@ test('an update waits for the button and keeps the data', async ({ page, browser
   try {
     await page.goto(`http://localhost:${(server.address() as AddressInfo).port}${base}/#/settings`)
     await expect(page.getByText(/^Saved on/)).toBeVisible()
+    // Relative addresses go to the usual server, so this import uses the address of this one.
+    const address = page.url().split('#')[0]!
+    await page.goto(`${address}#/import`)
+    await page.locator('input[type=file]').setInputFiles('tests/fixtures/german-signed.csv')
+    await page.getByRole('button', { name: 'Add 9 transactions' }).click()
+    await expect(page.getByRole('heading', { name: 'Import finished' })).toBeVisible()
+    await page.goto(`${address}#/month/2026-03`)
+    await expect(page.locator('.bars')).toBeVisible()
+    const spent = await total(page)
+    await page.goto(`${address}#/settings`)
     const record = await page.getByText(/^Saved on/).textContent()
     await page.evaluate(async () => { await navigator.serviceWorker.ready })
     await page.reload()
@@ -69,6 +86,8 @@ test('an update waits for the button and keeps the data', async ({ page, browser
     await page.waitForFunction(() => !(window as { before?: boolean }).before)
     await expect(page.getByText(record!)).toBeVisible()
     await expect(page.getByText('New version available.')).toHaveCount(0)
+    await page.goto(`${address}#/month/2026-03`)
+    await expect(page.locator('.figure.main strong')).toHaveText(spent!)
   } finally {
     server.close()
     rmSync(folder, { recursive: true, force: true })

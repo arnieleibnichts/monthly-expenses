@@ -4,7 +4,7 @@ import { filterTransactions, needsCategory, readFilters, writeFilters, type Filt
 import { formatEur } from '../domain/money'
 import { UNCATEGORISED } from '../domain/month/month'
 import type { Transaction } from '../domain/types'
-import { useData } from './data'
+import { useData, useSavings } from './data'
 import { Header, plural } from './parts'
 import { go, replace, type Route } from './router'
 import { TransactionDialog } from './TransactionDialog'
@@ -46,7 +46,9 @@ export function TransactionsScreen({ route }: { route: Route }) {
   const data = useData()
   const { transactions, active, name, resolve } = data
   const filters = useMemo(() => readFilters(new URLSearchParams(route.href.split('?')[1] ?? '')), [route.href])
-  const { transactions: list, figureCents } = useMemo(() => filterTransactions(data, filters, resolve), [data, filters, resolve])
+  const savings = useSavings()
+  const suggestion = filters.suggestion ? [...savings.suggestions, ...savings.notes].find((s) => s.fingerprint === filters.suggestion) : undefined
+  const { transactions: list, figureCents } = useMemo(() => filterTransactions(data, filters, resolve, suggestion?.ids), [data, filters, resolve, suggestion])
   const [editing, setEditing] = useState<string>()
   const narrow = useNarrow()
   const height = narrow ? 76 : 56
@@ -56,7 +58,7 @@ export function TransactionsScreen({ route }: { route: Route }) {
   const months = useMemo(() => [...new Set(transactions.map((t) => monthOf(t.bookingDate)))].sort().reverse(), [transactions])
   const year = String(new Date().getFullYear())
   const day = (iso: string) => (iso.startsWith(year) ? dayAndMonth(iso) : fullDate(iso))
-  const change = (next: Partial<Filters>) => go(writeFilters({ ...filters, figure: '', merchant: '', spread: false, ...next }))
+  const change = (next: Partial<Filters>) => go(writeFilters({ ...filters, figure: '', merchant: '', spread: false, suggestion: '', ...next }))
   const edited = transactions.find((t) => t.id === editing)
 
   if (transactions.length === 0) {
@@ -94,6 +96,12 @@ export function TransactionsScreen({ route }: { route: Route }) {
           {active.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
       </div>
+      {filters.suggestion && (
+        <div className="notice" data-testid="suggestion">
+          <span>{suggestion ? <>{suggestion.title}: {plural(suggestion.ids.length, 'transaction')}</> : 'This suggestion no longer exists.'}</span>
+          <a href="#/savings">Back to Savings</a>
+        </div>
+      )}
       {figureCents !== null && (
         <div className="notice" data-testid="figure">
           <span>{figureName}, {monthName(filters.month)}{filters.spread && ', yearly bills spread'}: <strong>{formatEur(figureCents)}</strong> from {plural(list.length, 'transaction')}</span>

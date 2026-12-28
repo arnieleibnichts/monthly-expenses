@@ -41,6 +41,7 @@ const MERCHANTS: BuiltInRule[] = [
   ...rule('insurance', {
     Allianz: 'ALLIANZ', 'HUK-Coburg': 'HUK(?:-?COBURG|24)?', ERGO: 'ERGO', AXA: 'AXA', Generali: 'GENERALI', 'R+V': 'R ?\\+ ?V',
     CosmosDirekt: 'COSMOS ?DIREKT', DEVK: 'DEVK', LVM: 'LVM', Debeka: 'DEBEKA', 'Zurich Versicherung': 'ZURICH (?:VERSICHERUNG|INSURANCE).*', Getsafe: 'GETSAFE',
+    AOK: 'AOK', 'Techniker Krankenkasse': 'TECHNIKER KRANKENKASSE', BARMER: 'BARMER', DAK: 'DAK',
   }),
   ...rule('health', {
     dm: 'DM(?:[- ]?DROGERIE.*)?', Rossmann: 'ROSSMANN', 'Müller Drogerie': 'MUELLER DROGERIE|DROGERIE MUELLER', DocMorris: 'DOC ?MORRIS',
@@ -62,7 +63,7 @@ const MERCHANTS: BuiltInRule[] = [
   ...rule('travel', { 'Booking.com': 'BOOKING\\.COM', Airbnb: 'AIRBNB', Lufthansa: 'LUFTHANSA', Ryanair: 'RYANAIR', easyJet: 'EASYJET', Eurowings: 'EUROWINGS', Expedia: 'EXPEDIA', TUI: 'TUI', 'Hostelworld': 'HOSTELWORLD' }),
   ...rule('donations', {
     UNICEF: 'UNICEF', 'Plan International': 'PLAN INTERNATIONAL', 'Ärzte ohne Grenzen': 'AERZTE OHNE GRENZEN', WWF: 'WWF', Greenpeace: 'GREENPEACE',
-    'Deutsches Rotes Kreuz': 'DEUTSCHES ROTES KREUZ|DRK', Caritas: 'CARITAS', 'Brot für die Welt': 'BROT FUER DIE WELT', 'Save the Children': 'SAVE THE CHILDREN', Betterplace: 'BETTERPLACE',
+    'Deutsches Rotes Kreuz': 'DEUTSCHES ROTES KREUZ|DRK', 'Bayerisches Rotes Kreuz': 'BAYERISCHES ROTES KREUZ|BRK', Malteser: 'MALTESER', Johanniter: 'JOHANNITER', Caritas: 'CARITAS', 'Brot für die Welt': 'BROT FUER DIE WELT', 'Save the Children': 'SAVE THE CHILDREN', Betterplace: 'BETTERPLACE',
   }),
   ...rule('other', { 'Deutsche Post': 'DEUTSCHE POST', DHL: 'DHL', Hermes: 'HERMES', DPD: 'DPD' }),
 ]
@@ -75,7 +76,9 @@ const WORDS: BuiltInRule[] = [
   { categoryId: 'utilities', pattern: /STADTWERKE|WASSERWERK/ },
   { categoryId: 'groceries', pattern: /SUPERMA?RKT|SUPERMARKET|METZGEREI/ },
   { categoryId: 'transport', pattern: /TANKSTELLE|VERKEHRSBETRIEB|PARKHAUS/ },
-  { categoryId: 'shopping', pattern: /KIOSK|BUCHHANDLUNG/ },
+  { categoryId: 'shopping', pattern: /KIOSK|BUCHHANDLUNG|GARTENCENTER|GARTENCENTRE/ },
+  { categoryId: 'subscriptions', pattern: /PRESSEVERTRIEB|ZEITSCHRIFT|(?<![A-Z])ABONNEMENT/ },
+  { categoryId: 'other', pattern: /FRISEUR|HAIRDRESSER/ },
   { categoryId: 'entertainment', pattern: /(?<![A-Z])(?:KINO|CINEMA|THEATER|MUSEUM)(?![A-Z])/ },
   { categoryId: 'travel', pattern: /(?<![A-Z])(?:HOTEL|HOSTEL)(?![A-Z])/ },
 ]

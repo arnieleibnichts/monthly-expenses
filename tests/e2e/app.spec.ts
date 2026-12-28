@@ -104,6 +104,12 @@ test('sends nothing to any other address, and nothing about the file', async ({ 
   await importFile(page, 'german-signed.csv')
   await page.goto('./#/month')
   await expect(page.locator('.bars')).toBeVisible()
+  await page.goto('./#/settings')
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Save a backup' }).click()
+  await download
+  await page.goto('./#/savings')
+  await expect(page.getByRole('heading', { name: 'Savings', level: 1 })).toBeVisible()
   for (const r of requests) {
     expect(r.startsWith(`GET ${baseURL}`), r).toBe(true)
     expect(r).toMatch(/\/(?:|index\.html|sw\.js|workbox-[\w-]+\.js|manifest\.webmanifest|assets\/[\w.-]+|[\w-]+\.(?:png|svg))(?:\?__WB_REVISION__=\w+)?(?:#\S*)? $/)

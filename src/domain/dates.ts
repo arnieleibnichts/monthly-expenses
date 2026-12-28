@@ -72,6 +72,9 @@ export function addDays(iso: string, days: number): string {
   return d.toISOString().slice(0, 10)
 }
 
+export const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
+
 export const monthOf = (iso: string) => iso.slice(0, 7)
 
 export function addMonths(month: string, n: number): string {
